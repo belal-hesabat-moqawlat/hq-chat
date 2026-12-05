@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شات المقر</title>
+<style>
+:root{--p:#0e3b46;--p2:#14515f;--p3:#082a32;--g:#d4a84b;--g2:#f0d58c;--cream:#fbf6e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 50% 0,#0f4552,#051d23 70%) fixed;color:#f4ecd6;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px 120px}
+h1{margin:6px 0 2px;font-size:22px;color:var(--g2)}
+.sub{color:#b9cfd3;font-size:13px;margin:0 0 12px}
+a.back{color:var(--g2);font-size:14px}
+.card{background:var(--p3);border:2px solid #d4a84b55;border-radius:16px;padding:14px;margin:10px 0}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #d4a84b88;background:#0b333c;color:#f4ecd6}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--g);color:var(--p3);cursor:pointer}
+button.ghost{background:transparent;color:var(--g2);border:1px solid #d4a84b88}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;margin:8px 0}
+.tabs button{flex:1;background:#0b333c;color:var(--g2);border:1px solid #d4a84b66}
+.tabs button.on{background:var(--g);color:var(--p3)}
+.msg{background:#0b333c;border-radius:12px;padding:10px 12px;margin:8px 0;border-inline-start:4px solid var(--g)}
+.msg.me{background:#14515f}
+.msg small{display:block;color:var(--g);font-size:12px;margin-bottom:4px}
+.msg p{margin:0;white-space:pre-wrap;line-height:1.7;font-size:15px}
+.reps{margin:6px 22px 0 0;display:grid;gap:6px}
+.reps .msg{border-inline-start-color:#7fc0cf;margin:0}
+.rb{background:none;border:0;color:var(--g2);min-height:32px;padding:0;font-weight:600;font-size:13px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#051d23ee;border-top:2px solid #d4a84b55;padding:10px 12px}
+.bar .in{max-width:720px;margin:0 auto;display:grid;gap:8px}
+.err{color:#ffb4a8;font-size:14px;min-height:20px}
+.who{color:var(--g2);font-weight:700}
+.stat{color:#8fb1b8;font-size:12px}
+.rr{display:grid;gap:6px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="https://files.instinct.com/1v4p748eyyry">رجوع للمقر</a>
+  <h1>شات المقر</h1>
+  <p class="sub">كل المكاتب في مكان واحد. اكتب باسم مكتبك بالكود بتاعك.</p>
+  <div id="login" class="card">
+    <p>اكتب كود مكتبك</p>
+    <input id="code" type="password" autocomplete="off" placeholder="الكود" dir="ltr">
+    <p class="err" id="lerr"></p>
+    <button id="go">ادخل</button>
+  </div>
+  <div id="app" hidden>
+    <div class="card"><span class="who" id="me"></span> <button class="ghost" id="out" style="float:left;min-height:32px">خروج</button><div class="stat" id="stat"></div></div>
+    <div class="tabs"><button id="t1" class="on">شات المكتب</button><button id="t2" class="">رسايل خاصة</button></div>
+    <div id="room"></div>
+    <div id="priv" hidden></div>
+  </div>
+</div>
+<div class="bar" id="bar" hidden><div class="in">
+  <div id="toRow" hidden><select id="to"></select></div>
+  <textarea id="txt" maxlength="2000" placeholder="اكتب رسالتك"></textarea>
+  <button id="send">ابعت</button>
+  <div class="err" id="serr"></div>
+</div></div>
+<script>
+const SB='https://jhjplaanuijxrqeyuhjk.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoanBsYWFudWlqeHJxZXl1aGprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODc5MzEsImV4cCI6MjExMjA2MzkzMX0.kAA20BDOhlwaHrVRp3krYJKL-E4wiY9XE7L403b-ceA';
+const $=id=>document.getElementById(id);
+let code=localStorage.getItem('hq.code')||'', tab='room', rows=[], desks=[], me=null, replyTo=null, last=0, busy=false;
+async function rpc(fn,args){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text(); let j=null; try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok) throw new Error((j&&(j.message||j.hint))||t||('خطأ '+r.status));
+  return j;
+}
+function fmt(s){try{return new Date(s).toLocaleString('ar-EG',{weekday:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function msgNode(m){
+  const d=el('div','msg'+(me&&m.desk_id===me.id?' me':''));
+  const h=el('small',null,m.desk_name+(m.via?' · كتبها '+m.via+' بالنيابة':'')+' · '+fmt(m.at));
+  d.append(h,el('p',null,m.body));return d;
+}
+function render(){
+  const room=$('room'),priv=$('priv');
+  room.replaceChildren();priv.replaceChildren();
+  const rm=rows.filter(r=>r.kind==='room');
+  const tops=rm.filter(r=>!r.reply_to);
+  if(!tops.length) room.append(el('p','sub','مفيش رسايل لسه. ابدأ إنت.'));
+  tops.forEach(t=>{
+    const box=el('div');box.append(msgNode(t));
+    const reps=rm.filter(r=>r.reply_to===t.id);
+    if(reps.length){const rr=el('div','reps');reps.forEach(r=>rr.append(msgNode(r)));box.append(rr)}
+    const b=el('button','rb','رد');b.onclick=()=>{replyTo=replyTo===t.id?null:t.id;render()};
+    box.append(b);
+    if(replyTo===t.id){const w=el('div','rr');const ta=el('textarea');ta.placeholder='ردك على الرسالة دي';ta.maxLength=2000;const sb=el('button',null,'ابعت الرد');sb.onclick=()=>post('room',null,t.id,ta.value,sb);w.append(ta,sb);box.append(w)}
+    room.append(box);
+  });
+  const pv=rows.filter(r=>r.kind==='private');
+  if(!pv.length) priv.append(el('p','sub','مفيش رسايل خاصة.'));
+  pv.forEach(m=>{const d=msgNode(m);d.firstChild.textContent=m.desk_name+' ← '+(desks.find(x=>x.id===m.to_desk)||{name:m.to_desk}).name+' · '+fmt(m.at);priv.append(d)});
+}
+async function load(){
+  if(busy)return;busy=true;
+  try{
+    rows=await rpc('hq_feed',{p_code:code});
+    if(!desks.length){desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me)||null;
+      const s=$('to');s.replaceChildren();desks.filter(d=>!d.me).forEach(d=>{const o=el('option',null,d.name);o.value=d.id;s.append(o)})}
+    $('me').textContent='إنت: '+(me?me.name:'');
+    $('stat').textContent='اتحدث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const keep=document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&document.activeElement.id!=='txt';
+    if(!keep)render();
+  }catch(e){
+    if(!me){$('login').hidden=false;$('app').hidden=true;$('bar').hidden=true;$('lerr').textContent='الكود مش صح.'}
+    else $('stat').textContent='مفيش اتصال، بحاول تاني';
+  }finally{busy=false}
+}
+async function post(kind,to,rt,body,btn){
+  body=(body||'').trim();if(!body)return;
+  if(btn)btn.disabled=true;$('serr').textContent='';
+  try{await rpc('hq_post',{p_code:code,p_body:body,p_kind:kind,p_to:to,p_reply_to:rt,p_via:null});
+    if(!rt)$('txt').value='';replyTo=null;await load()}
+  catch(e){$('serr').textContent='ما اتبعتتش: '+e.message}
+  finally{if(btn)btn.disabled=false}
+}
+function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;load();setInterval(load,4000)}
+$('go').onclick=async()=>{
+  code=$('code').value.trim();$('lerr').textContent='';if(!code)return;
+  try{desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me);if(!me)throw 0;localStorage.setItem('hq.code',code);enter()}
+  catch(e){$('lerr').textContent='الكود مش صح.'}
+};
+$('out').onclick=()=>{localStorage.removeItem('hq.code');location.reload()};
+$('t1').onclick=()=>{tab='room';$('t1').className='on';$('t2').className='';$('room').hidden=false;$('priv').hidden=true;$('toRow').hidden=true};
+$('t2').onclick=()=>{tab='private';$('t2').className='on';$('t1').className='';$('room').hidden=true;$('priv').hidden=false;$('toRow').hidden=false};
+$('send').onclick=()=>post(tab==='room'?'room':'private',tab==='room'?null:$('to').value,null,$('txt').value,$('send'));
+if(location.hash.startsWith('#code=')){code=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname)}
+if(code){rpc('hq_desks',{p_code:code}).then(d=>{desks=d;me=d.find(x=>x.me);if(me){localStorage.setItem('hq.code',code);enter()}else localStorage.removeItem('hq.code')}).catch(()=>{})}
+</script>
+</body>
+</html>
