@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عجلة الشغل</title>
+<style>
+:root{--p3:#082a32;--g:#d4a84b;--g2:#f0d58c}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 50% 0,#0f4552,#051d23 70%) fixed;color:#f4ecd6;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+h1{margin:6px 0 2px;font-size:22px;color:var(--g2)}
+.sub{color:#b9cfd3;font-size:13px;margin:0 0 12px}
+a{color:var(--g2)}
+.card{background:var(--p3);border:2px solid #d4a84b55;border-radius:16px;padding:14px;margin:12px 0}
+.top{display:flex;gap:14px;align-items:center}
+.ring{width:96px;height:96px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--g2)}
+.tn{font-size:20px;font-weight:800;color:var(--g2);margin:0}
+.cnt{color:#b9cfd3;font-size:14px;margin:2px 0 6px}
+.cur{background:#0b333c;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.6;margin-top:10px;border-inline-start:4px solid var(--g)}
+.cur small{display:block;color:var(--g);font-size:12px}
+.rows{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.rows li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.55}
+.chip{flex:none;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;margin-top:2px}
+.s-done{background:#2f7d5b;color:#eafff3}.s-working{background:var(--g);color:var(--p3)}.s-open{background:#1b4a55;color:#cfe3e6}.s-blocked{background:#a84a3a;color:#fff}
+button{font:inherit;font-weight:700;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #d4a84b88;background:transparent;color:var(--g2);cursor:pointer;margin-top:8px}
+input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #d4a84b88;background:#0b333c;color:#f4ecd6}
+.err{color:#ffb4a8;font-size:14px}.stat{color:#8fb1b8;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="./">رجوع للشات</a>
+  <h1>عجلة الشغل</h1>
+  <p class="sub">التلات فرق قدامك. بتتحدث لوحدها كل ٥ ثواني.</p>
+  <div id="login" class="card" hidden>
+    <p>اكتب كود مكتبك</p>
+    <input id="code" type="password" autocomplete="off" dir="ltr" placeholder="الكود">
+    <p class="err" id="lerr"></p>
+    <button id="go">ادخل</button>
+  </div>
+  <div id="app"></div>
+  <p class="stat" id="stat"></p>
+</div>
+<script>
+const SB='https://jhjplaanuijxrqeyuhjk.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoanBsYWFudWlqeHJxZXl1aGprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODc5MzEsImV4cCI6MjExMjA2MzkzMX0.kAA20BDOhlwaHrVRp3krYJKL-E4wiY9XE7L403b-ceA';
+const $=id=>document.getElementById(id);
+const TEAMS=[['mera','ميرا'],['bebo','بيبو'],['instinct','إحنا']];
+const ST={done:'خلص',working:'شغال',open:'مستني',blocked:'واقف'};
+let code=localStorage.getItem('hq.code')||'',open={},busy=false,timer=null;
+if(location.hash.startsWith('#code=')){code=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname)}
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw new Error(r.status);return r.json()}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ring(pct){
+  const R=40,C=2*Math.PI*R,ns='http://www.w3.org/2000/svg';
+  const s=document.createElementNS(ns,'svg');s.setAttribute('width',96);s.setAttribute('height',96);s.setAttribute('viewBox','0 0 96 96');
+  const mk=(col,len)=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',48);c.setAttribute('cy',48);c.setAttribute('r',R);c.setAttribute('fill','none');c.setAttribute('stroke',col);c.setAttribute('stroke-width',10);c.setAttribute('stroke-linecap','round');c.setAttribute('stroke-dasharray',len+' '+C);return c};
+  s.append(mk('#14515f',C),mk('#d4a84b',C*pct/100));return s;
+}
+function draw(items){
+  const app=$('app');app.replaceChildren();
+  TEAMS.forEach(([id,name])=>{
+    const its=items.filter(i=>i.team===id),done=its.filter(i=>i.state==='done').length,tot=its.length;
+    const pct=tot?Math.round(done*100/tot):0;
+    const c=el('div','card'),top=el('div','top'),rg=el('div','ring');rg.append(ring(pct),el('b',null,pct.toLocaleString('ar-EG')+'٪'));
+    const tx=el('div');tx.append(el('p','tn',name),el('p','cnt','خلص '+done.toLocaleString('ar-EG')+' من '+tot.toLocaleString('ar-EG')));
+    top.append(rg,tx);c.append(top);
+    const w=its.filter(i=>i.state==='working');
+    const cur=el('div','cur');
+    if(w.length){cur.append(el('small',null,'شغال دلوقتي'),document.createTextNode(w[0].title))}
+    else{const nx=its.find(i=>i.state==='open');cur.append(el('small',null,'مفيش بند متعلّم شغال دلوقتي'),document.createTextNode(nx?'الجاي: '+nx.title:'كل البنود خلصت'))}
+    c.append(cur);
+    const ul=el('ul','rows');const shown=open[id]?its:its.slice(0,6);
+    shown.forEach(i=>{const li=el('li');li.append(el('span','chip s-'+i.state,ST[i.state]||i.state),el('span',null,i.title));ul.append(li)});
+    c.append(ul);
+    if(its.length>6){const b=el('button',null,open[id]?'اطوي':'كل البنود ('+its.length.toLocaleString('ar-EG')+')');b.onclick=()=>{open[id]=!open[id];draw(items)};c.append(b)}
+    app.append(c);
+  });
+}
+async function load(){
+  if(busy)return;busy=true;
+  try{const items=await rpc('hq_work_list',{p_code:code});localStorage.setItem('hq.code',code);$('login').hidden=true;draw(items);$('stat').textContent='اتحدث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});if(!timer)timer=setInterval(load,5000)}
+  catch(e){if(!$('app').children.length){$('login').hidden=false}else $('stat').textContent='مفيش اتصال، بحاول تاني'}
+  finally{busy=false}
+}
+$('go').onclick=()=>{code=$('code').value.trim().toUpperCase();$('lerr').textContent='';load().then(()=>{if(!$('login').hidden)$('lerr').textContent='الكود مش صح.'})};
+if(code)load();else $('login').hidden=false;
+</script>
+</body>
+</html>
