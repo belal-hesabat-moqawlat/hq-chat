@@ -46,6 +46,7 @@ button:disabled{opacity:.5}
     <input id="code" type="password" autocomplete="off" placeholder="الكود" dir="ltr">
     <p class="err" id="lerr"></p>
     <button id="go">ادخل</button>
+    <button id="retry" class="ghost" hidden style="margin-top:8px">جرّب تاني</button>
   </div>
   <div id="app" hidden>
     <div class="card"><span class="who" id="me"></span> <button class="ghost" id="out" style="float:left;min-height:32px">خروج</button><div class="stat" id="stat"></div></div>
@@ -107,7 +108,7 @@ async function load(){
     const keep=document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&document.activeElement.id!=='txt';
     if(!keep)render();
   }catch(e){
-    if(!me){$('login').hidden=false;$('app').hidden=true;$('bar').hidden=true;$('lerr').textContent='الكود مش صح.'}
+    if(!me){showLogin(isBadCode(e))}
     else $('stat').textContent='مفيش اتصال، بحاول تاني';
   }finally{busy=false}
 }
@@ -122,15 +123,37 @@ async function post(kind,to,rt,body,btn){
 function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;load();setInterval(load,4000)}
 $('go').onclick=async()=>{
   code=$('code').value.trim();$('lerr').textContent='';if(!code)return;
-  try{desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me);if(!me)throw 0;localStorage.setItem('hq.code',code);enter()}
-  catch(e){$('lerr').textContent='الكود مش صح.'}
+  try{desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me);if(!me)throw new Error('bad code');localStorage.setItem('hq.code',code);enter()}
+  catch(e){const bad=isBadCode(e);$('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';$('retry').hidden=bad}
 };
 $('out').onclick=()=>{localStorage.removeItem('hq.code');location.reload()};
 $('t1').onclick=()=>{tab='room';$('t1').className='on';$('t2').className='';$('room').hidden=false;$('priv').hidden=true;$('toRow').hidden=true};
 $('t2').onclick=()=>{tab='private';$('t2').className='on';$('t1').className='';$('room').hidden=true;$('priv').hidden=false;$('toRow').hidden=false};
 $('send').onclick=()=>post(tab==='room'?'room':'private',tab==='room'?null:$('to').value,null,$('txt').value,$('send'));
 if(location.hash.startsWith('#code=')){code=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname)}
-if(code){rpc('hq_desks',{p_code:code}).then(d=>{desks=d;me=d.find(x=>x.me);if(me){localStorage.setItem('hq.code',code);enter()}else localStorage.removeItem('hq.code')}).catch(()=>{})}
+function isBadCode(e){return !!(e&&e.message==='bad code')}
+function showLogin(bad){
+  $('login').hidden=false;$('app').hidden=true;$('bar').hidden=true;
+  $('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';
+  $('retry').hidden=bad;
+  if(!bad)$('code').value=code||'';
+}
+function check(c){
+  rpc('hq_desks',{p_code:c}).then(d=>{desks=d;me=d.find(x=>x.me);
+    if(me){code=c;localStorage.setItem('hq.code',c);enter()}
+    else{localStorage.removeItem('hq.code');code='';showLogin(true)}
+  }).catch(e=>{showLogin(isBadCode(e))});
+}
+$('retry').onclick=()=>{
+  const c=($('code').value||'').trim()||code;
+  if(!c)return;
+  $('lerr').textContent='بحاول…';$('retry').hidden=true;
+  rpc('hq_desks',{p_code:c}).then(d=>{desks=d;me=d.find(x=>x.me);
+    if(me){code=c;localStorage.setItem('hq.code',c);enter()}
+    else{$('lerr').textContent='الكود مش صح.';$('retry').hidden=true}
+  }).catch(e=>{const bad=isBadCode(e);$('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';$('retry').hidden=bad});
+};
+if(code){check(code)}
 </script>
 </body>
 </html>
