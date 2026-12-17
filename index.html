@@ -66,7 +66,7 @@ const SB='https://jhjplaanuijxrqeyuhjk.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsIn
 const $=id=>document.getElementById(id);
 let code=localStorage.getItem('hq.code')||'', tab='room', rows=[], desks=[], me=null, replyTo=null, last=0, busy=false;
 let pollT=null, fails=0, shown=60;
-const POLL_OK=15000, POLL_ERR=60000, PAGE=60;
+const POLL_OK=60000, POLL_ERR=60000, PAGE=60;
 async function rpc(fn,args){
   const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const t=await r.text(); let j=null; try{j=JSON.parse(t)}catch(e){}
@@ -109,7 +109,13 @@ function render(){
 async function load(){
   if(busy)return true;busy=true;
   try{
-    rows=await rpc('hq_feed',{p_code:code});
+    if(!rows.length){
+      rows=await rpc('hq_feed',{p_code:code});
+    }else{
+      const after=rows.reduce((a,r)=>r.id>a?r.id:a,0);
+      const delta=await rpc('hq_feed',{p_code:code,p_after_id:after});
+      if(delta&&delta.length){const seen=new Set(rows.map(r=>r.id));rows=rows.concat(delta.filter(r=>!seen.has(r.id)))}
+    }
     if(!desks.length){desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me)||null;
       const s=$('to');s.replaceChildren();desks.filter(d=>!d.me).forEach(d=>{const o=el('option',null,d.name);o.value=d.id;s.append(o)})}
     $('me').textContent='إنت: '+(me?me.name:'');
@@ -180,3 +186,4 @@ if(code){check(code)}
 </script>
 </body>
 </html>
+
