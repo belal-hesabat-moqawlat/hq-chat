@@ -62,7 +62,7 @@ button:disabled{opacity:.5}
   <div class="err" id="serr"></div>
 </div></div>
 <script>
-const SB='https://jhjplaanuijxrqeyuhjk.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoanBsYWFudWlqeHJxZXl1aGprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODc5MzEsImV4cCI6MjExMjA2MzkzMX0.kAA20BDOhlwaHrVRp3krYJKL-E4wiY9XE7L403b-ceA';
+const SB='https://prmcaxxuixkfncngxgkz.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0';
 const $=id=>document.getElementById(id);
 let code=localStorage.getItem('hq.code')||'', tab='room', rows=[], desks=[], me=null, replyTo=null, last=0, busy=false;
 let pollT=null, fails=0, shown=60;
@@ -130,7 +130,7 @@ async function load(){
   }finally{busy=false}
 }
 function stopPoll(){if(pollT){clearTimeout(pollT);pollT=null}}
-function schedule(ms){stopPoll();pollT=setTimeout(tick,ms)}
+function schedule(ms){stopPoll()}
 async function tick(){
   if(document.hidden){schedule(POLL_OK);return}
   const ok=await load();
@@ -139,7 +139,7 @@ async function tick(){
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stopPoll()}
-  else{fails=0;tick()}
+  else{fails=0;load()}
 });
 async function post(kind,to,rt,body,btn){
   body=(body||'').trim();if(!body)return;
@@ -149,7 +149,7 @@ async function post(kind,to,rt,body,btn){
   catch(e){$('serr').textContent='ما اتبعتتش: '+e.message}
   finally{if(btn)btn.disabled=false}
 }
-function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;shown=PAGE;fails=0;tick()}
+function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;shown=PAGE;fails=0;load()}
 $('go').onclick=async()=>{
   code=$('code').value.trim();$('lerr').textContent='';if(!code)return;
   try{desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me);if(!me)throw new Error('bad code');localStorage.setItem('hq.code',code);enter()}
@@ -186,4 +186,5 @@ if(code){check(code)}
 </script>
 </body>
 </html>
+
 
