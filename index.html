@@ -79,11 +79,11 @@ button:disabled{opacity:.5}
 </div></div>
 <script>
 const SB='https://prmcaxxuixkfncngxgkz.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0';
-const BUCKET='hq', MAXB=10*1024*1024;
+const BUCKET='hq';
 const $=id=>document.getElementById(id);
 let code=localStorage.getItem('hq.code')||'', tab='room', rows=[], desks=[], me=null, replyTo=null, last=0, busy=false;
-let pollT=null, fails=0, shown=60, pending=null;
-const POLL_OK=45000, PAGE=60;
+let shown=60, pending=null;
+const PAGE=60, MAXW=1600, QUAL=0.82, MAXB=5*1024*1024;
 async function rpc(fn,args){
   const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const t=await r.text(); let j=null; try{j=JSON.parse(t)}catch(e){}
@@ -161,19 +161,42 @@ async function load(){
     return false;
   }finally{busy=false}
 }
-function stopPoll(){if(pollT){clearTimeout(pollT);pollT=null}}
-function schedule(ms){stopPoll();if(document.hidden)return;pollT=setTimeout(tick,ms)}
-async function tick(){
-  const ok=await load();
-  fails=ok?0:fails+1;
-  schedule(fails?POLL_OK:POLL_OK);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+function imgEl(f){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);res(im)};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('الصورة مش بتفتح'))};
+    im.src=u;
+  });
 }
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){stopPoll()}
-  else{fails=0;load().then(()=>schedule(POLL_OK))}
-});
-async function upload(f){
-  if(f.size>MAXB) throw new Error('الملف أكبر من ١٠ ميجا');
+function enc(c,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('الضغط فشل')),'image/jpeg',q))}
+async function shrink(f0){
+  const type=(f0.type||'').toLowerCase();
+  if(type.indexOf('image/')!==0) return f0;              // PDF: no compression
+  if(type==='image/gif') return f0;                       // keep animation
+  let im;
+  try{im=await imgEl(f0)}catch(e){ if(f0.size<=MAXB) return f0; throw new Error('الملف أكبر من ٥ ميجا') }
+  const w0=im.naturalWidth||im.width, h0=im.naturalHeight||im.height;
+  if(!w0||!h0){ if(f0.size<=MAXB) return f0; throw new Error('الملف أكبر من ٥ ميجا') }
+  let w=Math.min(w0,MAXW), h=Math.max(1,Math.round(h0*(w/w0))), best=null;
+  for(let pass=0;pass<4;pass++){
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h);
+    if('imageSmoothingQuality' in g) g.imageSmoothingQuality='high';
+    g.drawImage(im,0,0,w,h);
+    best=await enc(c,Math.max(0.55,QUAL-pass*0.09));
+    if(best.size<=MAXB) break;
+    w=Math.max(320,Math.round(w*0.8)); h=Math.max(1,Math.round(h*0.8));
+  }
+  if(best.size>MAXB) throw new Error('الصورة لسه أكبر من ٥ ميجا بعد الضغط');
+  if(best.size>=f0.size && f0.size<=MAXB) return f0;
+  const nm=(f0.name||'image').replace(/\.[a-z0-9]{1,5}$/i,'')+'.jpg';
+  return new File([best],nm,{type:'image/jpeg'});
+}
+async function upload(f0){
+  const f=await shrink(f0);
+  if(f.size>MAXB) throw new Error('الملف أكبر من ٥ ميجا');
   const m=/(\.[a-z0-9]{1,5})$/i.exec(f.name||''), ext=m?m[1].toLowerCase():'';
   const path=(crypto.randomUUID?crypto.randomUUID():('f'+Date.now()+Math.random().toString(16).slice(2)))+ext;
   const r=await fetch(SB+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
@@ -192,7 +215,7 @@ async function post(kind,to,rt,body,btn){
   if(btn)btn.disabled=true;$('serr').textContent='';
   try{
     let att=null;
-    if(file){$('serr').textContent='بنرفع الملف…';att=await upload(file)}
+    if(file){$('serr').textContent='بنضغط ونرفع…';att=await upload(file)}
     await rpc('hq_post',{p_code:code,p_body:body,p_kind:kind,p_to:to,p_reply_to:rt,p_via:null,
       p_att_url:att?att.url:null,p_att_name:att?att.name:null,p_att_type:att?att.type:null,p_att_size:att?att.size:null});
     if(!rt)$('txt').value='';
@@ -201,20 +224,21 @@ async function post(kind,to,rt,body,btn){
   }catch(e){$('serr').textContent='ما اتبعتتش: '+e.message}
   finally{if(btn)btn.disabled=false}
 }
-function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;shown=PAGE;fails=0;load().then(()=>schedule(POLL_OK))}
+function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;shown=PAGE;load()}
 $('go').onclick=async()=>{
   code=$('code').value.trim();$('lerr').textContent='';if(!code)return;
   try{desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me);if(!me)throw new Error('bad code');localStorage.setItem('hq.code',code);enter()}
   catch(e){const bad=isBadCode(e);$('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';$('retry').hidden=bad}
 };
 $('out').onclick=()=>{localStorage.removeItem('hq.code');location.reload()};
-$('rf').onclick=()=>{fails=0;load().then(()=>schedule(POLL_OK))};
+$('rf').onclick=()=>{load()};
 $('att').onclick=()=>$('file').click();
 $('file').onchange=()=>{
   const f=$('file').files&&$('file').files[0]; if(!f){return}
   const ok=(f.type||'').indexOf('image/')===0||(f.type||'').indexOf('pdf')>-1||/\.(png|jpe?g|gif|webp|heic|pdf)$/i.test(f.name||'');
   if(!ok){$('serr').textContent='صور و PDF بس';$('file').value='';return}
-  if(f.size>MAXB){$('serr').textContent='الملف أكبر من ١٠ ميجا';$('file').value='';return}
+  const isImg=(f.type||'').indexOf('image/')===0;
+  if(f.size>MAXB&&!isImg){$('serr').textContent='الملف أكبر من ٥ ميجا';$('file').value='';return}
   $('serr').textContent='';pending=f;showPick();
 };
 $('pickX').onclick=()=>{pending=null;$('file').value='';showPick()};
