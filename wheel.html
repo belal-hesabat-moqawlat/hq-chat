@@ -45,7 +45,7 @@ input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12p
   <p class="stat" id="stat"></p>
 </div>
 <script>
-const SB='https://jhjplaanuijxrqeyuhjk.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoanBsYWFudWlqeHJxZXl1aGprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODc5MzEsImV4cCI6MjExMjA2MzkzMX0.kAA20BDOhlwaHrVRp3krYJKL-E4wiY9XE7L403b-ceA';
+const SB='https://prmcaxxuixkfncngxgkz.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0';
 const $=id=>document.getElementById(id);
 const TEAMS=[['mera','ميرا'],['bebo','بيبو'],['instinct','إحنا']];
 const ST={done:'خلص',working:'شغال',open:'مستني',blocked:'واقف'};
@@ -81,7 +81,7 @@ function draw(items){
 }
 async function load(){
   if(busy)return;busy=true;
-  try{const items=await rpc('hq_work_list',{p_code:code});localStorage.setItem('hq.code',code);$('login').hidden=true;draw(items);$('stat').textContent='اتحدث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});if(!timer)timer=setInterval(load,5000)}
+  try{const items=await rpc('hq_work_list',{p_code:code});localStorage.setItem('hq.code',code);$('login').hidden=true;draw(items);$('stat').textContent='اتحدث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});if(!timer){timer=1}}
   catch(e){if(!$('app').children.length){$('login').hidden=false}else $('stat').textContent='مفيش اتصال، بحاول تاني'}
   finally{busy=false}
 }
