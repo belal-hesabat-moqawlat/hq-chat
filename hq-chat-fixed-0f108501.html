@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مقر عمل شركة الحاج بلال البحيري</title>
+<style>
+:root{--p:#0e3b46;--p2:#14515f;--p3:#082a32;--g:#d4a84b;--g2:#f0d58c;--cream:#fbf6e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 50% 0,#0f4552,#051d23 70%) fixed;color:#f4ecd6;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px 190px}
+h1{margin:6px 0 2px;font-size:22px;color:var(--g2)}
+.sub{color:#b9cfd3;font-size:13px;margin:0 0 12px}
+a.back{color:var(--g2);font-size:14px}
+.card{background:var(--p3);border:2px solid #d4a84b55;border-radius:16px;padding:14px;margin:10px 0}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #d4a84b88;background:#0b333c;color:#f4ecd6}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--g);color:var(--p3);cursor:pointer}
+button.ghost{background:transparent;color:var(--g2);border:1px solid #d4a84b88}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;margin:8px 0}
+.tabs button{flex:1;background:#0b333c;color:var(--g2);border:1px solid #d4a84b66}
+.tabs button.on{background:var(--g);color:var(--p3)}
+.msg{background:#0b333c;border-radius:12px;padding:10px 12px;margin:8px 0;border-inline-start:4px solid var(--g)}
+.msg.me{background:#14515f}
+.msg small{display:block;color:var(--g);font-size:12px;margin-bottom:4px}
+.msg p{margin:0;white-space:pre-wrap;line-height:1.7;font-size:15px;word-break:break-word}
+.reps{margin:6px 22px 0 0;display:grid;gap:6px}
+.reps .msg{border-inline-start-color:#7fc0cf;margin:0}
+.rb{background:none;border:0;color:var(--g2);min-height:32px;padding:0;font-weight:600;font-size:13px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#051d23ee;border-top:2px solid #d4a84b55;padding:10px 12px}
+.bar .in{max-width:720px;margin:0 auto;display:grid;gap:8px}
+.err{color:#ffb4a8;font-size:14px;min-height:20px}
+.who{color:var(--g2);font-weight:700}
+.stat{color:#8fb1b8;font-size:12px}
+.rr{display:grid;gap:6px;margin-top:6px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row textarea{flex:1}
+.attb{flex:none;width:46px;min-height:46px;padding:0;border-radius:50%;background:#0b333c;color:var(--g2);border:1px solid #d4a84b88;font-size:20px;line-height:1}
+.pick{display:flex;gap:8px;align-items:center;background:#0b333c;border:1px dashed #d4a84b99;border-radius:12px;padding:6px 10px;font-size:13px}
+.pick .nm{flex:1;word-break:break-all;color:#f4ecd6}
+.pick button{min-height:30px;padding:0 10px;border-radius:15px;font-size:12px}
+.att-img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin-top:8px;border:1px solid #d4a84b55;background:#051d23}
+.att-file{display:flex;gap:10px;align-items:center;background:#0e3b46;border:1px solid #d4a84b88;border-radius:12px;padding:8px 10px;margin-top:8px;text-decoration:none;color:#f4ecd6}
+.att-ico{background:#a84a3a;color:#fff;font-weight:800;font-size:11px;border-radius:8px;padding:3px 7px;flex:none}
+.att-nm{flex:1;font-size:14px;word-break:break-all}
+.att-sz{color:#8fb1b8;font-size:12px;flex:none}
+.banner{margin:8px 0;padding:8px 10px;border-radius:12px;font-size:14px;background:#4a2f22;color:#ffd9c8;border:1px solid #a84a3a88}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="https://files.instinct.com/1v4p748eyyry">رجوع لمقر عمل شركة الحاج بلال البحيري</a>
+  <h1>مقر عمل شركة الحاج بلال البحيري</h1>
+  <p class="sub">كل المكاتب في مكان واحد. اكتب باسم مكتبك بالكود بتاعك.</p>
+  <div id="login" class="card">
+    <p>اكتب كود مكتبك</p>
+    <input id="code" type="password" autocomplete="off" placeholder="الكود" dir="ltr">
+    <p class="err" id="lerr"></p>
+    <button id="go">ادخل</button>
+    <button id="retry" class="ghost" hidden style="margin-top:8px">جرّب تاني</button>
+  </div>
+  <div id="app" hidden>
+    <div class="card"><span class="who" id="me"></span> <button class="ghost" id="rf" style="float:left;min-height:32px;margin-inline-end:6px">تحديث</button><button class="ghost" id="out" style="float:left;min-height:32px">خروج</button><div class="stat" id="stat"></div></div>
+    <div class="tabs"><button id="t1" class="on">شات المكتب</button><button id="t2" class="">رسايل خاصة</button></div>
+    <div id="banner" class="banner" hidden></div>
+    <div id="room"></div>
+    <div id="priv" hidden></div>
+  </div>
+</div>
+<div class="bar" id="bar" hidden><div class="in">
+  <div id="toRow" hidden><select id="to"></select></div>
+  <div id="pickRow" hidden><div class="pick"><span id="pickNm" class="nm"></span><button class="ghost" id="pickX">شيل</button></div></div>
+  <div class="row">
+    <button class="attb" id="att" title="ارفق صورة أو PDF">📎</button>
+    <textarea id="txt" maxlength="2000" placeholder="اكتب رسالتك"></textarea>
+    <button id="send">ابعت</button>
+  </div>
+  <input type="file" id="file" accept="image/*,application/pdf" hidden>
+  <div class="err" id="serr"></div>
+</div></div>
+<script>
+const SB='https://prmcaxxuixkfncngxgkz.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0';
+const BUCKET='hq';
+const $=id=>document.getElementById(id);
+let code=localStorage.getItem('hq.code')||'', tab='room', rows=[], desks=[], me=null, replyTo=null, last=0, busy=false;
+let shown=60, pending=null;
+let pollT=null, fails=0, loaded=false, lastOk=0;
+const PAGE=60, MAXW=1600, QUAL=0.82, MAXB=5*1024*1024, POLL_OK=15000, POLL_ERR=60000, FETCH_MS=20000;
+async function rpc(fn,args,sig){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:sig});
+  const t=await r.text(); let j=null; try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok) throw new Error((j&&(j.message||j.hint))||t||('خطأ '+r.status));
+  if(j===null) throw new Error('رد غير مفهوم من الخادم');
+  return j;
+}
+function fmt(s){try{return new Date(s).toLocaleString('ar-EG',{weekday:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'})+' · القاهرة'}catch(e){return ''}}
+function fsize(b){if(!b)return '';const u=['بايت','كيلو','ميجا'];let i=0,n=b;while(n>=1024&&i<2){n/=1024;i++}return (Math.round(n*10)/10).toLocaleString('ar-EG')+' '+u[i]}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function attNode(m){
+  if(!m.att_url) return null;
+  const type=(m.att_type||'').toLowerCase(), nm=m.att_name||'ملف';
+  if(type.indexOf('image/')===0){
+    const a=el('a');a.href=m.att_url;a.target='_blank';a.rel='noopener';
+    const im=el('img','att-img');im.src=m.att_url;im.alt=nm;im.loading='lazy';a.append(im);return a;
+  }
+  const a=el('a','att-file');a.href=m.att_url;a.target='_blank';a.rel='noopener';
+  a.append(el('span','att-ico',type.indexOf('pdf')>-1?'PDF':'ملف'),el('span','att-nm',nm),el('span','att-sz',fsize(m.att_size)));
+  return a;
+}
+function msgNode(m){
+  const d=el('div','msg'+(me&&m.desk_id===me.id?' me':''));
+  const h=el('small',null,m.desk_name+(m.via?' · كتبها '+m.via+' بالنيابة':'')+' · '+fmt(m.at));
+  d.append(h);
+  if(m.body) d.append(el('p',null,m.body));
+  const an=attNode(m); if(an) d.append(an);
+  return d;
+}
+function banner(kind,txt){
+  const b=$('banner');
+  if(!kind){b.hidden=true;b.textContent='';return}
+  b.hidden=false;b.textContent=txt;
+}
+function render(){
+  const room=$('room'),priv=$('priv');
+  room.replaceChildren();priv.replaceChildren();
+  if(!loaded){
+    room.append(el('p','sub',fails?'الرسايل مش وصلت. بحاول لوحدي كل دقيقة — أو اضغط «تحديث».':'بحمّل رسايل المكتب…'));
+    return;
+  }
+  const rm=rows.filter(r=>r.kind==='room');
+  const all=rm.filter(r=>!r.reply_to);
+  const tops=all.slice(Math.max(0,all.length-shown));
+  if(!tops.length) room.append(el('p','sub','مفيش رسايل لسه. ابدأ إنت.'));
+  if(all.length>tops.length){
+    const hidden=all.length-tops.length;
+    const ob=el('button','ghost','اعرض الأقدم ('+hidden+')');
+    ob.onclick=()=>{shown+=PAGE;render()};
+    room.append(ob);
+  }
+  tops.forEach(t=>{
+    const box=el('div');box.append(msgNode(t));
+    const reps=rm.filter(r=>r.reply_to===t.id);
+    if(reps.length){const rr=el('div','reps');reps.forEach(r=>rr.append(msgNode(r)));box.append(rr)}
+    const b=el('button','rb','رد');b.onclick=()=>{replyTo=replyTo===t.id?null:t.id;render()};
+    box.append(b);
+    if(replyTo===t.id){const w=el('div','rr');const ta=el('textarea');ta.placeholder='ردك على الرسالة دي';ta.maxLength=2000;const sb=el('button',null,'ابعت الرد');sb.onclick=()=>post('room',null,t.id,ta.value,sb);w.append(ta,sb);box.append(w)}
+    room.append(box);
+  });
+  const pv=rows.filter(r=>r.kind==='private');
+  if(!pv.length) priv.append(el('p','sub','مفيش رسايل خاصة.'));
+  pv.forEach(m=>{const d=msgNode(m);d.firstChild.textContent=m.desk_name+' ← '+(desks.find(x=>x.id===m.to_desk)||{name:m.to_desk}).name+' · '+fmt(m.at);priv.append(d)});
+}
+async function load(){
+  if(busy)return false;
+  busy=true;
+  let ctl=null;
+  try{ctl=new AbortController()}catch(e){}
+  const to=setTimeout(()=>{try{if(ctl)ctl.abort()}catch(e){}},FETCH_MS);
+  const sig=ctl?ctl.signal:undefined;
+  try{
+    if(!rows.length){
+      const data=await rpc('hq_feed',{p_code:code},sig);
+      if(!Array.isArray(data))throw new Error('رد غير متوقع');
+      rows=data;
+    }else{
+      const after=rows.reduce((a,r)=>(r.id>a?r.id:a),0);
+      const delta=await rpc('hq_feed',{p_code:code,p_after_id:after},sig);
+      if(!Array.isArray(delta))throw new Error('رد غير متوقع');
+      if(delta.length){const seen=new Set(rows.map(r=>r.id));rows=rows.concat(delta.filter(r=>!seen.has(r.id)))}
+    }
+    if(!desks.length){desks=await rpc('hq_desks',{p_code:code},sig);me=desks.find(d=>d.me)||null;
+      const s=$('to');s.replaceChildren();desks.filter(d=>!d.me).forEach(d=>{const o=el('option',null,d.name);o.value=d.id;s.append(o)})}
+    loaded=true;fails=0;lastOk=Date.now();
+    $('me').textContent='إنت: '+(me?me.name:'');
+    $('stat').textContent='اتحدث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Africa/Cairo'});
+    banner(null);
+    const keep=document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&document.activeElement.id!=='txt';
+    if(!keep)render();
+    return true;
+  }catch(e){
+    fails++;
+    if(!me){
+      if(isBadCode(e)){showLogin(true)}else{$('lerr').textContent='الخادم مش بيرد، جرّب تاني';$('retry').hidden=false}
+      return false;
+    }
+    const aborted=!!(e&&(e.name==='AbortError'||/abort/i.test(e.message||'')));
+    $('stat').textContent='آخر تحديث ناجح: '+(lastOk?new Date(lastOk).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}):'—');
+    banner('err',(aborted?'الخادم مش بيرد':'مش قادر أجيب الرسايل')+' — بحاول تاني كل دقيقة. الرسايل القديمة زي ما هي.');
+    const keep=document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&document.activeElement.id!=='txt';
+    if(!keep)render();
+    return false;
+  }finally{clearTimeout(to);busy=false}
+}
+function stopPoll(){if(pollT){clearTimeout(pollT);pollT=null}}
+function schedule(ms){stopPoll();pollT=setTimeout(tick,ms)}
+async function tick(){
+  if(document.hidden){schedule(POLL_OK);return}
+  const ok=await load();
+  schedule(ok?POLL_OK:POLL_ERR);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopPoll()}
+  else{tick()}
+});
+function imgEl(f){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);res(im)};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('الصورة مش بتفتح'))};
+    im.src=u;
+  });
+}
+function enc(c,q){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('الضغط فشل')),'image/jpeg',q))}
+async function shrink(f0){
+  const type=(f0.type||'').toLowerCase();
+  if(type.indexOf('image/')!==0) return f0;              // PDF: no compression
+  if(type==='image/gif') return f0;                       // keep animation
+  let im;
+  try{im=await imgEl(f0)}catch(e){ if(f0.size<=MAXB) return f0; throw new Error('الملف أكبر من ٥ ميجا') }
+  const w0=im.naturalWidth||im.width, h0=im.naturalHeight||im.height;
+  if(!w0||!h0){ if(f0.size<=MAXB) return f0; throw new Error('الملف أكبر من ٥ ميجا') }
+  let w=Math.min(w0,MAXW), h=Math.max(1,Math.round(h0*(w/w0))), best=null;
+  for(let pass=0;pass<4;pass++){
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h);
+    if('imageSmoothingQuality' in g) g.imageSmoothingQuality='high';
+    g.drawImage(im,0,0,w,h);
+    best=await enc(c,Math.max(0.55,QUAL-pass*0.09));
+    if(best.size<=MAXB) break;
+    w=Math.max(320,Math.round(w*0.8)); h=Math.max(1,Math.round(h*0.8));
+  }
+  if(best.size>MAXB) throw new Error('الصورة لسه أكبر من ٥ ميجا بعد الضغط');
+  if(best.size>=f0.size && f0.size<=MAXB) return f0;
+  const nm=(f0.name||'image').replace(/\.[a-z0-9]{1,5}$/i,'')+'.jpg';
+  return new File([best],nm,{type:'image/jpeg'});
+}
+async function upload(f0){
+  const f=await shrink(f0);
+  if(f.size>MAXB) throw new Error('الملف أكبر من ٥ ميجا');
+  const m=/(\.[a-z0-9]{1,5})$/i.exec(f.name||''), ext=m?m[1].toLowerCase():'';
+  const path=(crypto.randomUUID?crypto.randomUUID():('f'+Date.now()+Math.random().toString(16).slice(2)))+ext;
+  const r=await fetch(SB+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
+  if(!r.ok){let t='';try{t=await r.text()}catch(e){}throw new Error('الرفع فشل ('+r.status+') '+t.slice(0,140))}
+  return {url:SB+'/storage/v1/object/public/'+BUCKET+'/'+path,name:f.name,type:f.type||'application/octet-stream',size:f.size};
+}
+function showPick(){
+  const r=$('pickRow');
+  if(pending){$('pickNm').textContent=pending.name+' · '+fsize(pending.size);r.hidden=false}
+  else{r.hidden=true;$('pickNm').textContent=''}
+}
+async function post(kind,to,rt,body,btn){
+  body=(body||'').trim();
+  const file=pending;
+  if(!body&&!file)return;
+  if(btn)btn.disabled=true;$('serr').textContent='';
+  try{
+    let att=null;
+    if(file){$('serr').textContent='بنضغط ونرفع…';att=await upload(file)}
+    await rpc('hq_post',{p_code:code,p_body:body,p_kind:kind,p_to:to,p_reply_to:rt,p_via:null,
+      p_att_url:att?att.url:null,p_att_name:att?att.name:null,p_att_type:att?att.type:null,p_att_size:att?att.size:null});
+    if(!rt)$('txt').value='';
+    pending=null;showPick();$('file').value='';replyTo=null;$('serr').textContent='';
+    await load();
+  }catch(e){$('serr').textContent='ما اتبعتتش: '+e.message}
+  finally{if(btn)btn.disabled=false}
+}
+function enter(){$('login').hidden=true;$('app').hidden=false;$('bar').hidden=false;shown=PAGE;loaded=false;fails=0;render();tick()}
+$('go').onclick=async()=>{
+  code=$('code').value.trim();$('lerr').textContent='';if(!code)return;
+  try{desks=await rpc('hq_desks',{p_code:code});me=desks.find(d=>d.me);if(!me)throw new Error('bad code');localStorage.setItem('hq.code',code);enter()}
+  catch(e){const bad=isBadCode(e);$('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';$('retry').hidden=bad}
+};
+$('out').onclick=()=>{localStorage.removeItem('hq.code');location.reload()};
+$('rf').onclick=()=>{load()};
+$('att').onclick=()=>$('file').click();
+$('file').onchange=()=>{
+  const f=$('file').files&&$('file').files[0]; if(!f){return}
+  const ok=(f.type||'').indexOf('image/')===0||(f.type||'').indexOf('pdf')>-1||/\.(png|jpe?g|gif|webp|heic|pdf)$/i.test(f.name||'');
+  if(!ok){$('serr').textContent='صور و PDF بس';$('file').value='';return}
+  const isImg=(f.type||'').indexOf('image/')===0;
+  if(f.size>MAXB&&!isImg){$('serr').textContent='الملف أكبر من ٥ ميجا';$('file').value='';return}
+  $('serr').textContent='';pending=f;showPick();
+};
+$('pickX').onclick=()=>{pending=null;$('file').value='';showPick()};
+$('t1').onclick=()=>{tab='room';$('t1').className='on';$('t2').className='';$('room').hidden=false;$('priv').hidden=true;$('toRow').hidden=true};
+$('t2').onclick=()=>{tab='private';$('t2').className='on';$('t1').className='';$('room').hidden=true;$('priv').hidden=false;$('toRow').hidden=false};
+$('send').onclick=()=>post(tab==='room'?'room':'private',tab==='room'?null:$('to').value,null,$('txt').value,$('send'));
+if(location.hash.startsWith('#code=')){code=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'',location.pathname)}
+function isBadCode(e){return !!(e&&/bad code/.test(e.message||''))}
+function showLogin(bad){
+  $('login').hidden=false;$('app').hidden=true;$('bar').hidden=true;
+  $('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';
+  $('retry').hidden=bad;
+  if(!bad)$('code').value=code||'';
+}
+function check(c){
+  rpc('hq_desks',{p_code:c}).then(d=>{desks=d;me=d.find(x=>x.me);
+    if(me){code=c;localStorage.setItem('hq.code',c);enter()}
+    else{localStorage.removeItem('hq.code');code='';showLogin(true)}
+  }).catch(e=>{showLogin(isBadCode(e))});
+}
+$('retry').onclick=()=>{
+  const c=($('code').value||'').trim()||code;
+  if(!c)return;
+  $('lerr').textContent='بحاول…';$('retry').hidden=true;
+  rpc('hq_desks',{p_code:c}).then(d=>{desks=d;me=d.find(x=>x.me);
+    if(me){code=c;localStorage.setItem('hq.code',c);enter()}
+    else{$('lerr').textContent='الكود مش صح.';$('retry').hidden=true}
+  }).catch(e=>{const bad=isBadCode(e);$('lerr').textContent=bad?'الكود مش صح.':'الخادم مش بيرد، جرّب تاني';$('retry').hidden=bad});
+};
+if(code){check(code)}
+</script>
+</body>
+</html>
