@@ -158,6 +158,7 @@ function render(){
   const pv=rows.filter(r=>r.kind==='private');
   if(!pv.length) priv.append(el('p','sub','مفيش رسايل خاصة.'));
   pv.forEach(m=>{const d=msgNode(m);d.firstChild.textContent=m.desk_name+' ← '+(desks.find(x=>x.id===m.to_desk)||{name:m.to_desk}).name+' · '+fmt(m.at);priv.append(d)});
+  if(_near)window.scrollTo(0,document.body.scrollHeight);
 }
 async function load(){
   if(busy)return false;
@@ -202,7 +203,6 @@ async function load(){
     return false;
   }finally{clearTimeout(to);busy=false}
 }
-  if(_near)window.scrollTo(0,document.body.scrollHeight);
 function stopPoll(){if(pollT){clearTimeout(pollT);pollT=null}}
 function schedule(ms){stopPoll();pollT=setTimeout(tick,ms)}
 async function tick(){
