@@ -65,6 +65,8 @@ button:disabled{opacity:.5}
     <div class="tabs"><button id="t1" class="on">شات المكتب</button><button id="t2" class="">رسايل خاصة</button></div>
     <div id="banner" class="banner" hidden></div>
     <div id="room"></div>
+<button id="newest" class="ghost" style="position:fixed;left:12px;bottom:12px;z-index:50;min-height:40px">الأحدث ⤓</button>
+
     <div id="priv" hidden></div>
   </div>
 </div>
@@ -122,6 +124,8 @@ function banner(kind,txt){
   b.hidden=false;b.textContent=txt;
 }
 function render(){
+  /* scroll-للآخر: لو القارئ واقف عند آخر الشاشة (مش طالع لفوق بنفسه) ننزّل لآخر رسالة بعد الرسم. */
+  const _near=window.innerHeight+window.scrollY>=document.body.scrollHeight-120;
   const room=$('room'),priv=$('priv');
   room.replaceChildren();priv.replaceChildren();
   if(!loaded){
@@ -130,10 +134,14 @@ function render(){
   }
   const rm=rows.filter(r=>r.kind==='room');
   const all=rm.filter(r=>!r.reply_to);
-  const tops=all.slice(Math.max(0,all.length-shown));
+  /* نافذة-٢٤-ساعة: الصفحة بتعرض آخر ٢٤ ساعة (بسقف ٣٠٠ رسالة) مش آخر ٦٠ رسالة. ٦٠ كانت بتخفي رسايل النهارده الطويل. */
+  const _since=Date.now()-24*3600*1000;
+  const _inWin=all.filter(r=>{const t=Date.parse(r.at||'');return !isFinite(t)||t>=_since});
+  const _cap=Math.min(shown,300);
+  const tops=_inWin.slice(Math.max(0,_inWin.length-_cap));
   if(!tops.length) room.append(el('p','sub','مفيش رسايل لسه. ابدأ إنت.'));
-  if(all.length>tops.length){
-    const hidden=all.length-tops.length;
+  if(_inWin.length>tops.length){
+    const hidden=_inWin.length-tops.length;
     const ob=el('button','ghost','اعرض الأقدم ('+hidden+')');
     ob.onclick=()=>{shown+=PAGE;render()};
     room.append(ob);
@@ -173,7 +181,9 @@ async function load(){
       const s=$('to');s.replaceChildren();desks.filter(d=>!d.me).forEach(d=>{const o=el('option',null,d.name);o.value=d.id;s.append(o)})}
     loaded=true;fails=0;lastOk=Date.now();
     $('me').textContent='إنت: '+(me?me.name:'');
-    $('stat').textContent='اتحدث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Africa/Cairo'});
+    /* آخر-رسالة: السطر ده بيقول وقت آخر رسالة في الفيد، مش ساعة الكمبيوتر. ساعة الكمبيوتر بتقول «اتحدث» والرسالة اللي فاتح عليها من ساعة. */
+    {const _la=rows.reduce((a,r)=>((!a||(r.at&&r.at>a))?r.at:a),null);
+     $('stat').textContent='آخر رسالة: '+(_la?fmt(_la):'—');}
     banner(null);
     const keep=document.activeElement&&document.activeElement.tagName==='TEXTAREA'&&document.activeElement.id!=='txt';
     if(!keep)render();
@@ -192,6 +202,7 @@ async function load(){
     return false;
   }finally{clearTimeout(to);busy=false}
 }
+  if(_near)window.scrollTo(0,document.body.scrollHeight);
 function stopPoll(){if(pollT){clearTimeout(pollT);pollT=null}}
 function schedule(ms){stopPoll();pollT=setTimeout(tick,ms)}
 async function tick(){
@@ -199,6 +210,7 @@ async function tick(){
   const ok=await load();
   schedule(ok?POLL_OK:POLL_ERR);
 }
+$('newest').onclick=()=>{shown=60;render();window.scrollTo(0,document.body.scrollHeight)};
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stopPoll()}
   else{tick()}
